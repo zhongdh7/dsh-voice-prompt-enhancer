@@ -63,7 +63,7 @@ function createEnhanceRuntime(deps) {
     };
     const gate = new Promise((resolve) => { settle = resolve; });
     if (ms > 0) {
-      fireTimer = ctx.timer.timeout(() => {
+      fireTimer = ctx.std.timer.timeout(() => {
         fired = true;
         abortIterator();
         try { settle({ kind: 'aborted', aborted: true }); } catch (e) { /* 忽略 */ }
@@ -97,7 +97,7 @@ function createEnhanceRuntime(deps) {
     try {
       await new Promise((resolve) => {
         try {
-          ctx.timer.timeout(() => resolve(), delay);
+          ctx.std.timer.timeout(() => resolve(), delay);
         } catch (e) { resolve(); }
       });
     } catch (e) { /* 上下文销毁 → 直接继续 */ }

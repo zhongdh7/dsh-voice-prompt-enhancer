@@ -175,7 +175,7 @@ function makeCtx(slots, timer) {
       get(name) {
         if (name === 'slots') return slots;
         if (name === 'locale') return locale;
-        if (name === 'timer') return timer;
+        if (name === 'std:timer') return timer;
         return undefined;
       },
       effect(fn) {
@@ -223,7 +223,7 @@ test('CAP-01 产物 apply() 注入样式并按原顺序注册当前槽位', asyn
 
     const harness = createReactHarness();
     const plugin = captured.factory((name) => (name === 'react' ? harness.React : {}));
-    assert.deepEqual(plugin.inject, ['slots', 'locale', 'timer']);
+    assert.deepEqual(plugin.inject, ['slots', 'locale', 'std:timer']);
 
     const { slots, entries } = makeSlots();
     const timer = makeTimer();

@@ -15,7 +15,7 @@ function makeStage(overrides) {
   let calls = 0;
   const timers = [];
   const deps = {
-    ctx: { timer: { timeout: (cb, ms) => { timers.push({ cb, ms }); return () => {}; } } },
+    ctx: { std: { timer: { timeout: (cb, ms) => { timers.push({ cb, ms }); return () => {}; } } } },
     llm: {
       stream: () => ({
         [Symbol.asyncIterator]() {

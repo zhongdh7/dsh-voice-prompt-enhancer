@@ -24,7 +24,7 @@ function makeDeps(overrides) {
   const deps = {
     ctx: {
       get: () => undefined,
-      timer: { timeout: () => () => {} },
+      std: { timer: { timeout: () => () => {} } },
     },
     harness: { readVoiceConfig: () => ({ correction: { enabled: true } }) },
     llm: {
@@ -149,7 +149,7 @@ test('HCR-07 ⭐fetchCorrectionHistory 用配置窗口读轮次，日志打实�
   const { deps, logs } = makeDeps({
     ctx: {
       get: () => ({ readSurface: () => Promise.resolve({ events: [{ role: 'user', text: 'a' }] }) }),
-      timer: { timeout: () => () => {} },
+      std: { timer: { timeout: () => () => {} } },
     },
     extractHistoryConclusions: () => ['结论'],
     splitHistoryRounds: (events, first, last) => { seen.push([first, last]); return ['line']; },
@@ -181,7 +181,7 @@ test('HCR-07b ⭐「无参考」（windowRounds=0）必须**一次都不读会�
   const { deps, logs } = makeDeps({
     ctx: {
       get: () => ({ readSurface: () => { surfaceReads += 1; return Promise.resolve({ events: [{ role: 'user', text: 'a' }] }); } }),
-      timer: { timeout: () => () => {} },
+      std: { timer: { timeout: () => () => {} } },
     },
     extractHistoryConclusions: () => ['结论'],
     splitHistoryRounds: (events, first, last) => { seen.push([first, last]); return ['line']; },
@@ -206,7 +206,7 @@ test('HCR-07b ⭐「无参考」（windowRounds=0）必须**一次都不读会�
 const mkHistoryDeps = (seen, overrides) => makeDeps(Object.assign({
   ctx: {
     get: () => ({ readSurface: () => Promise.resolve({ events: [] }) }),
-    timer: { timeout: () => () => {} },
+    std: { timer: { timeout: () => () => {} } },
   },
   splitHistoryRounds: (events, first, last) => { seen.push([first, last]); return []; },
   llm: {

@@ -326,7 +326,7 @@ function buildAppliedApp(payload) {
     get(name) {
       if (name === 'slots') return slots;
       if (name === 'locale') return { register() { return () => {}; }, bind() { return (key) => key; } };
-      if (name === 'timer') return timer;
+      if (name === 'std:timer') return timer;
       return undefined;
     },
     effect(fn) { const d = fn(); if (typeof d === 'function') disposers.push(d); },

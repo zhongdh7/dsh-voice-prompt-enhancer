@@ -35,7 +35,7 @@ function boot(opts) {
     },
     effect: () => {},
     // v3.1.3（看门狗）：默认 timer 不触发（既有测试不依赖定时器）；看门狗用例传 opts.timer 注入真实定时器
-    timer: (opts && opts.timer) ? opts.timer : { timeout: () => () => {} },
+    std: { timer: (opts && opts.timer) ? opts.timer : { timeout: () => () => {} } },
   };
   const plugin = new Function('harness', BODY)(harness);
   if (typeof plugin.apply !== 'function') throw new Error('plugin.apply missing from bundle');

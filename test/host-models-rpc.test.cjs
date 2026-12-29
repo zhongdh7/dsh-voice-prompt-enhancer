@@ -12,7 +12,7 @@ function makeRpc(services, overrides) {
   const logs = [];
   const errors = [];
   const deps = {
-    ctx: { get: (name) => services[name] || null, timer: { timeout: () => () => {} } },
+    ctx: { get: (name) => services[name] || null, std: { timer: { timeout: () => () => {} } } },
     hlog: (...args) => logs.push(args.join(' ')),
     herr: (...args) => errors.push(args.join(' ')),
     resolveModelInfoCached: async () => ({ reasoning: { efforts: [{ id: 'high', name: 'High' }], defaultEffort: 'high' }, context: { window: 1000 }, defaultMaxTokens: 100 }),

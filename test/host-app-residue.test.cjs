@@ -31,8 +31,8 @@ test('HAR-04 host 产物仍可求值，inject 声明与 RPC 注册顺序保持�
   const regs = [];
   const harness = { handle: (name) => regs.push(name) };
   const plugin = new Function('harness', host)(harness);
-  assert.deepEqual(plugin.inject, ['llm', 'timer']);
-  const ctx = { get: (n) => (n === 'llm' ? { providerRetryPolicy: () => null, stream: () => ({ [Symbol.asyncIterator]: () => ({ next: async () => ({ done: true }) }) }) } : null), timer: { timeout: () => () => {} }, effect: () => () => {} };
+  assert.deepEqual(plugin.inject, ['llm', 'std:timer']);
+  const ctx = { get: (n) => (n === 'llm' ? { providerRetryPolicy: () => null, stream: () => ({ [Symbol.asyncIterator]: () => ({ next: async () => ({ done: true }) }) }) } : null), std: { timer: { timeout: () => () => {} } }, effect: () => () => {} };
   plugin.apply(ctx);
   assert.deepEqual(regs, ['models/list', 'models/resolve', 'models/current', 'models/autochain', 'models/test', 'models/stats', 'logs/last', 'template/default', 'enhance/progress', 'enhance', 'voice/correct', 'cancel']);
 });

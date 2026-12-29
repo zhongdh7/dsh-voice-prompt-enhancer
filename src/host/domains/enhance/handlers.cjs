@@ -296,7 +296,7 @@ harness.handle(RPC_METHODS.ENHANCE, async (args) => {
   state.prepareBudgetMs = prepareBudgetMs;
   state.budgetDeadline = totalBudgetMs > 0 ? Date.now() + totalBudgetMs : null;
   // v3.1.7（用户需求·超时无限制）：timeoutMs<=0 不挂超时计时器（0 = 无限制，等待模型自然完成）
-  timeoutDisposer = totalBudgetMs > 0 ? ctx.timer.timeout(() => {
+  timeoutDisposer = totalBudgetMs > 0 ? ctx.std.timer.timeout(() => {
     markAndAbort(key, 'timedOut');
   }, totalBudgetMs) : null;
 

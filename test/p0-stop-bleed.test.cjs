@@ -33,7 +33,7 @@ function boot(opts) {
       return undefined;
     },
     effect: () => {},
-    timer: o.timer ? o.timer : { timeout: () => () => {} },
+    std: { timer: o.timer ? o.timer : { timeout: () => () => {} } },
   };
   const plugin = new Function('harness', BODY)(harness);
   if (typeof plugin.apply !== 'function') throw new Error('plugin.apply missing from bundle');
@@ -58,7 +58,7 @@ const REAL_TIMER = { timeout: (cb, ms) => { const id = setTimeout(cb, ms); retur
 
 // P0-b 行为判据专用：**非等比**缩放定时器——只缩短墙钟等待，**不是**「时序关系逐项守恒」。
 // ⚠ 2026-10-12 第三轮订正（独立复核实测）：原注释称「等比缩放（1/50）…判据强度不变」**不成立**。
-//   缩放同时施加于「插件侧 ctx.timer」与「假 llm 的 sleep」，但两者是**不同的轴**：
+//   缩放同时施加于「插件侧 ctx.std.timer」与「假 llm 的 sleep」，但两者是**不同的轴**：
 //     · 插件侧计时器（prepareBudget / helperTimeout / 主预算）≈ 常量 → 缩放后退化为**毫秒**；
 //     · 假 llm 的耗时按 1/50 缩放 → 变短后**相对**那些常量计时器更短。
 //   于是「辅助自然耗时 22000 vs 钳后超时 10000」这类**同轴**关系守恒（#21/#22 不受影响），
@@ -359,9 +359,9 @@ test('P0-b 主超时计时器上移到准备阶段之前，且生成额度不被
   //   赋值在临界区内」（为把整段准备包进 try/finally），因此锚点不能再死磕 `const `。
   //   判据语义不变：**必须能定位到这一处赋值**，且它早于管线执行。
   const iTimer = (function () {
-    const a = BODY.indexOf('const timeoutDisposer = totalBudgetMs > 0 ? ctx.timer.timeout(');
+    const a = BODY.indexOf('const timeoutDisposer = totalBudgetMs > 0 ? ctx.std.timer.timeout(');
     if (a > 0) return a;
-    return BODY.indexOf('timeoutDisposer = totalBudgetMs > 0 ? ctx.timer.timeout(');
+    return BODY.indexOf('timeoutDisposer = totalBudgetMs > 0 ? ctx.std.timer.timeout(');
   })();
   // 目标模式：四个阶段由共享执行器按契约顺序统一运行（不再在 handler 里逐条写死）。
   // 本锁的核心语义不变：主超时计时器必须在**任何准备阶段之前**挂上。

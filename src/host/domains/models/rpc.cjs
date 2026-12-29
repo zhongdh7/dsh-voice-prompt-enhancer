@@ -140,7 +140,7 @@ function createModelsRpc(deps) {
       let timedOut = false;
       // v3.1.7（方案 2）：探测改长文（~1200 token）后，真实吞吐 75–267 tok/s 需 4–16s + TTFT；
       // 15s 超时不够，放宽到 30s（最慢档 75 tok/s × 1200 token ≈ 16s，留足余量）。
-      const timer = ctx.timer.timeout(() => {
+      const timer = ctx.std.timer.timeout(() => {
         timedOut = true;
         if (ref.current && typeof ref.current.return === 'function') {
           try { ref.current.return(); } catch (e) { /* 忽略 */ }

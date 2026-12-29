@@ -15,7 +15,7 @@ function makeStage(overrides) {
   const calls = { history: 0, judge: 0, plan: 0, v2: 0 };
   const deps = {
     ctx: {
-      timer: { timeout: () => () => {} },
+      std: { timer: { timeout: () => () => {} } },
       get: (name) => {
         if (name === 'sessionQuery') {
           return {

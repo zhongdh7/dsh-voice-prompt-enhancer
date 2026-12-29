@@ -297,7 +297,7 @@ test('RPCG-06 入口装载链 L3 冒烟：apply() 真实注册 + 派生的全部
 // CHG-117 补修（2026-10-16 · 重派轮次）：**apply() 必须在「llm 服务在位」时也不抛**。
 //   病历：CHG-117 删掉了 `lib/asr.cjs` 的 `setLlm`，却漏删 `lib/index.cjs` 里
 //   `asr.setLlm(ctx.get('llm'))` 这一行调用点 ⇒ 悬挂引用。本插件在 `plugin-host.js`
-//   声明 `inject: ['llm', 'timer']` ⇒ **生产上 `ctx.get('llm')` 恒为真** ⇒ 该行必抛
+//   声明 `inject: ['llm', 'std:timer']` ⇒ **生产上 `ctx.get('llm')` 恒为真** ⇒ 该行必抛
 //   `TypeError: asr.setLlm is not a function` ⇒ 插件整个加载失败（无 UI、无 RPC）。
 //   ⚠ 既有三个 apply 用例**都抓不到**：bundle-smoke / p0-stop-bleed 的 ctx 桩默认不返回
 //     llm（undefined ⇒ 短路），rpc-guard 自己的 fakeCtx 是 `get: () => undefined`。
@@ -313,7 +313,7 @@ test('RPCG-07 入口装载链：inject 面（llm 在位）下 apply() 不得抛 
   const seen = [];
   const webServer = { register() {} };
   const hostCtx = { effect: (fn) => { if (typeof fn === 'function') fn(); }, get: (k) => (k === 'webServer' ? webServer : undefined) };
-  // 生产形态：plugin-host.js `inject: ['llm', 'timer']` ⇒ get('llm') 返回真实服务对象
+  // 生产形态：plugin-host.js `inject: ['llm', 'std:timer']` ⇒ get('llm') 返回真实服务对象
   const ctx = {
     inject: (deps, cb) => { cb(hostCtx); },
     effect: () => {},

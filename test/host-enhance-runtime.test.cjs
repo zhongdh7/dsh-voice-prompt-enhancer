@@ -12,7 +12,7 @@ function makeRuntime(overrides) {
   const timers = [];
   const logs = [];
   const deps = {
-    ctx: { timer: { timeout: (cb, ms) => { timers.push({ cb, ms }); return () => {}; } } },
+    ctx: { std: { timer: { timeout: (cb, ms) => { timers.push({ cb, ms }); return () => {}; } } } },
     llm: undefined,
     hlog: (...args) => logs.push(args.join(' ')),
   };

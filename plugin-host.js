@@ -2257,7 +2257,7 @@ function createModelsRpc(deps) {
       let timedOut = false;
       // v3.1.7（方案 2）：探测改长文（~1200 token）后，真实吞吐 75–267 tok/s 需 4–16s + TTFT；
       // 15s 超时不够，放宽到 30s（最慢档 75 tok/s × 1200 token ≈ 16s，留足余量）。
-      const timer = ctx.timer.timeout(() => {
+      const timer = ctx.std.timer.timeout(() => {
         timedOut = true;
         if (ref.current && typeof ref.current.return === 'function') {
           try { ref.current.return(); } catch (e) { /* 忽略 */ }
@@ -3236,7 +3236,7 @@ harness.handle(RPC_METHODS.ENHANCE, async (args) => {
   state.prepareBudgetMs = prepareBudgetMs;
   state.budgetDeadline = totalBudgetMs > 0 ? Date.now() + totalBudgetMs : null;
   // v3.1.7（用户需求·超时无限制）：timeoutMs<=0 不挂超时计时器（0 = 无限制，等待模型自然完成）
-  timeoutDisposer = totalBudgetMs > 0 ? ctx.timer.timeout(() => {
+  timeoutDisposer = totalBudgetMs > 0 ? ctx.std.timer.timeout(() => {
     markAndAbort(key, 'timedOut');
   }, totalBudgetMs) : null;
 
@@ -3480,7 +3480,7 @@ function createEnhanceRuntime(deps) {
     };
     const gate = new Promise((resolve) => { settle = resolve; });
     if (ms > 0) {
-      fireTimer = ctx.timer.timeout(() => {
+      fireTimer = ctx.std.timer.timeout(() => {
         fired = true;
         abortIterator();
         try { settle({ kind: 'aborted', aborted: true }); } catch (e) { /* 忽略 */ }
@@ -3514,7 +3514,7 @@ function createEnhanceRuntime(deps) {
     try {
       await new Promise((resolve) => {
         try {
-          ctx.timer.timeout(() => resolve(), delay);
+          ctx.std.timer.timeout(() => resolve(), delay);
         } catch (e) { resolve(); }
       });
     } catch (e) { /* 上下文销毁 → 直接继续 */ }
@@ -3710,7 +3710,7 @@ function createRetrieveStage(deps) {
       // ⇒ 改后 TIMEOUT、genCalls=0，HEAD 为 ok:true）。
       // 现统一到 startWaitAbort（race + dispose，机制与 LLM 腿的 startHelperAbort 同源）：
       // 超时即**不再等待**该调用，并按上游「超时 → 跳过检索段」语义返回 []，同时登记降级。
-      const waitAbort = startWaitAbort(ctx.timer, V2_SEARCH_EVENTS_TIMEOUT_MS);
+      const waitAbort = startWaitAbort(ctx.std.timer, V2_SEARCH_EVENTS_TIMEOUT_MS);
       try {
         // v3.1.3（用户需求·仅结论参考）：优先 readSurface（完整事件，保留 content 块结构）
         // → 结论提取（仅 text 块，丢弃思考/工具调用/系统注入）；旧 listEvents+filterEvents
@@ -3856,7 +3856,7 @@ function createRetrieveStage(deps) {
       if (!fsSvc || !root || typeof fsSvc.listDir !== 'function' || typeof fsSvc.resolve !== 'function' || typeof fsSvc.readText !== 'function') return [];
       // P0-b 修正（2026-10-12 · 第三轮）：标志位 → race+dispose（与 v2SearchWorkspace 同一机制）。
       // 慢的 fs 调用此前会越过 V2_WORKSPACE_TIMEOUT_MS 一直等 ⇒ 侵蚀生成额度。
-      const waitAbort = startWaitAbort(ctx.timer, V2_WORKSPACE_TIMEOUT_MS);
+      const waitAbort = startWaitAbort(ctx.std.timer, V2_WORKSPACE_TIMEOUT_MS);
       const aborted = () => waitAbort.timedOut();
       try {
         let rootTarget;
@@ -4165,7 +4165,7 @@ function createRetrieveStage(deps) {
           sessionQuery: ctx.get('sessionQuery'),
           sandboxPolicy: ctx.get('sandboxPolicy'),
           fs: ctx.get('fs'),
-          timer: ctx.timer,
+          timer: ctx.std.timer,
           chain: state.chain,
           web: ctx.get('web'),
           delta: state.memDelta,
@@ -4417,7 +4417,7 @@ function createGenerationStage(deps) {
             // ① 慢但健康（TTFT ≤ 9.3s 实测上界）不会被误杀；② 真无响应仍在主预算处被砍（TIMEOUT）。
             const watchBudget = remainingBudgetMs(state);
             const watchMs = watchBudget === Infinity ? WATCHDOG_TIMEOUT_MS : Math.max(0, Math.min(WATCHDOG_TIMEOUT_MS, watchBudget));
-            watchTimer = ctx.timer.timeout(() => {
+            watchTimer = ctx.std.timer.timeout(() => {
               watchFired = true;
               if (rec.iterator && typeof rec.iterator.return === 'function') {
                 try { rec.iterator.return(); } catch (e) { /* 忽略 */ }
@@ -4569,7 +4569,7 @@ function createGenerationStage(deps) {
       if (llm === undefined) return false;
       const ref = { current: null };
       let timedOut = false;
-      const timer = ctx.timer.timeout(() => {
+      const timer = ctx.std.timer.timeout(() => {
         timedOut = true;
         if (ref.current && typeof ref.current.return === 'function') {
           try { ref.current.return(); } catch (e) { /* 忽略 */ }
@@ -5137,7 +5137,7 @@ function createCorrectionRunner(deps) {
       hlog('[correction] history skipped no-readSurface');
       return '';
     }
-    const waitAbort = startWaitAbort(ctx.timer, historyTimeoutMs);
+    const waitAbort = startWaitAbort(ctx.std.timer, historyTimeoutMs);
     try {
       const surface = await waitAbort.race(sq.readSurface(sessionId));
       if (waitAbort.timedOut()) { hlog('[correction] history timeout'); return ''; }
@@ -5212,7 +5212,7 @@ function createCorrectionRunner(deps) {
         }
         try { settleTimeout({ kind: 'aborted', aborted: true }); } catch (e) { /* 忽略 */ }
       };
-      const timer = ctx.timer.timeout(fireAbort, CORRECTION_TIMEOUT_MS);
+      const timer = ctx.std.timer.timeout(fireAbort, CORRECTION_TIMEOUT_MS);
       try {
         hlog('[correction] try session=' + sessionId + ' provider=' + entry.provider + ' model=' + entry.model);
         const stream = llm.stream({
@@ -6284,7 +6284,7 @@ function createHostPlugin(harness, runtime) {
   const logsLast = diagnostics.logsLast;
 
   return {
-    inject: ['llm', 'timer'],
+    inject: ['llm', 'std:timer'],
     apply(ctx) {
       const llm = ctx.get('llm');
       const pending = new Map();

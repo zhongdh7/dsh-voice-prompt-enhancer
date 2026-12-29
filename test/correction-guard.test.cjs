@@ -48,7 +48,7 @@ function boot(opts) {
       return undefined;
     },
     effect: () => {},
-    timer: o.timer || { timeout: () => () => {} },
+    std: { timer: o.timer || { timeout: () => () => {} } },
   };
   const plugin = new Function('harness', BODY)(harness);
   try {
@@ -223,7 +223,7 @@ test('GUARD-R1 ⭐ 产品链路形态：随行 config **无** voice/correction �
     // 模拟 host 装配面：已归一化的 voice 配置（sanitizeVoiceCfg 的产物形状）
     readVoiceConfig: () => ({ filler: { enabled: true }, vad: { enabled: true, silenceMs: 2000 }, hotkey: { enabled: false, combo: '' }, autoEnhance: false, correction: { enabled: true } }),
   };
-  const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, timer: { timeout: () => () => {} } };
+  const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, std: { timer: { timeout: () => () => {} } } };
   new Function('harness', BODY)(harness).apply(ctx);
   // ⭐ 随行 config = 真实 client 形状（增强配置，无 voice / 无 correction）
   const clientCfg = { version: 2, fallback: [{ provider: 'p', model: 'm' }], params: { timeoutMs: 30000, maxTokens: 2000, outputLimit: 8000 } };
@@ -242,7 +242,7 @@ test('GUARD-R2 ⭐ 同一产品形态下磁盘面为关 ⇒ 跳过，且 `switch
     handle: (m, f) => { if (typeof m === 'string' && typeof f === 'function') handlers.set(m, f); },
     readVoiceConfig: () => ({ correction: { enabled: false } }),
   };
-  const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, timer: { timeout: () => () => {} } };
+  const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, std: { timer: { timeout: () => () => {} } } };
   new Function('harness', BODY)(harness).apply(ctx);
   const out = await handlers.get('voice/correct')({ sessionId: 'r2', text: CORR_TEXT, config: {} });
   assert.equal(seen.length, 0, '磁盘面为关 ⇒ 0 次模型调用');
@@ -257,7 +257,7 @@ test('GUARD-R3 磁盘面不可用（null）⇒ fail-closed 按关，且来源可
     handle: (m, f) => { if (typeof m === 'string' && typeof f === 'function') handlers.set(m, f); },
     readVoiceConfig: () => null,       // 读盘失败 / 未注入
   };
-  const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, timer: { timeout: () => () => {} } };
+  const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, std: { timer: { timeout: () => () => {} } } };
   new Function('harness', BODY)(harness).apply(ctx);
   const out = await handlers.get('voice/correct')({ sessionId: 'r3', text: CORR_TEXT, config: { correction: { enabled: false } } });
   assert.equal(seen.length, 0, '磁盘面缺位 ⇒ fail-closed（按关）');
@@ -304,7 +304,7 @@ test('GUARD-V1 ⭐ 变异自证①：去掉守卫（内存变异真实 bundle）
     const seen = [];
     const handlers = new Map();
     const harness = { handle: (m, f) => { if (typeof m === 'string' && typeof f === 'function') handlers.set(m, f); }, readVoiceConfig: () => null };
-    const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, timer: { timeout: () => () => {} } };
+    const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, std: { timer: { timeout: () => () => {} } } };
     new Function('harness', body)(harness).apply(ctx);
     const out = await handlers.get('voice/correct')({ sessionId: 'v1', text: CORR_TEXT, config: cfgWith({ enabled: false }) });
     return { seen: seen.length, out };
@@ -351,7 +351,7 @@ test('GUARD-V2 ⭐ 变异自证②：取形改 `!== false` ⇒ 缺省态**必调
     const seen = [];
     const handlers = new Map();
     const harness = { handle: (m, f) => { if (typeof m === 'string' && typeof f === 'function') handlers.set(m, f); }, readVoiceConfig: () => null };
-    const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, timer: { timeout: () => () => {} } };
+    const ctx = { get: (n) => (n === 'llm' ? mockLlm(seen) : undefined), effect: () => {}, std: { timer: { timeout: () => () => {} } } };
     new Function('harness', body)(harness).apply(ctx);
     const out = await handlers.get('voice/correct')({ sessionId: 'v2', text: CORR_TEXT, config: cfg });
     return { seen: seen.length, out };
@@ -412,7 +412,7 @@ test('GUARD-E1 ⭐ 行为级：真实入口 + 真实磁盘配置，开关 false 
       const webServer = { register: (r) => { captured = r; } };
       const hostCtx = { effect: (fn) => { if (typeof fn === 'function') fn(); }, get: (k) => (k === 'webServer' ? webServer : undefined) };
       const TIMER = { timeout: () => () => {}, interval: () => () => {} };
-      const ctx = { inject: (d, cb) => cb(hostCtx), effect: () => {}, timer: TIMER,
+      const ctx = { inject: (d, cb) => cb(hostCtx), effect: () => {}, std: { timer: TIMER },
         get: (k) => (k === 'webServer' ? webServer : (k === 'llm' ? LLM : undefined)) };
       indexMod.apply(ctx);
       const { EventEmitter } = require('node:events');

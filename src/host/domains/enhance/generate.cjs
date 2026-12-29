@@ -120,7 +120,7 @@ function createGenerationStage(deps) {
             // ① 慢但健康（TTFT ≤ 9.3s 实测上界）不会被误杀；② 真无响应仍在主预算处被砍（TIMEOUT）。
             const watchBudget = remainingBudgetMs(state);
             const watchMs = watchBudget === Infinity ? WATCHDOG_TIMEOUT_MS : Math.max(0, Math.min(WATCHDOG_TIMEOUT_MS, watchBudget));
-            watchTimer = ctx.timer.timeout(() => {
+            watchTimer = ctx.std.timer.timeout(() => {
               watchFired = true;
               if (rec.iterator && typeof rec.iterator.return === 'function') {
                 try { rec.iterator.return(); } catch (e) { /* 忽略 */ }
@@ -272,7 +272,7 @@ function createGenerationStage(deps) {
       if (llm === undefined) return false;
       const ref = { current: null };
       let timedOut = false;
-      const timer = ctx.timer.timeout(() => {
+      const timer = ctx.std.timer.timeout(() => {
         timedOut = true;
         if (ref.current && typeof ref.current.return === 'function') {
           try { ref.current.return(); } catch (e) { /* 忽略 */ }

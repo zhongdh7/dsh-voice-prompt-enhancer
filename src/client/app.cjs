@@ -145,12 +145,12 @@ function createClientApp(deps) {
     saveVoiceCfg: voiceApi.saveVoiceCfg,
   }).VoiceHotkeyHost;
   return {
-  inject: ['timer'],
+  inject: ['std:timer'],
   apply(ctx) {
     const slots = ctx.get('slots');
     if (slots === undefined) return;
     styles.insert(shared.CSS);
-    timerRef.value = ctx.get('timer') || null;
+    timerRef.value = ctx.get('std:timer') || null;
     officialVoiceBridge.setTimer(timerRef.value);
     // P2-补做（2026-10-13 · CHG-011 / §4.6.2.6 · UD-0014 选 B）：官方录音路径增值桥——
     // 静音监测（自动停）+ 自动增强挂到官方录音路径上（只观测不改行为）。

@@ -56,7 +56,7 @@ test('CSTATE-05 产物内联状态模块，app 同步 timerRef', () => {
   const app = fs.readFileSync(path.join(REPO_ROOT, 'src/client/app.cjs'), 'utf8');
   const client = fs.readFileSync(path.join(REPO_ROOT, 'lib/client.cjs'), 'utf8');
   assert.ok(shared.includes("require('./state.cjs')"));
-  assert.ok(app.includes("timerRef.value = ctx.get('timer')"));
+  assert.ok(app.includes("timerRef.value = ctx.get('std:timer')"));
   assert.ok(client.includes('src/client/common/state.cjs'));
   assert.ok(client.includes('createClientState({ host: d.host, timerRef, storage })'));
   assert.ok(client.includes('const configState = configApi.configState;'));

@@ -84,7 +84,7 @@ window.__ModuleLoader__.load({
       console: typeof console !== 'undefined' ? console : null,
     });
 
-    module.exports = { ...plugin, inject: ['slots', 'locale', 'timer'] };
+    module.exports = { ...plugin, inject: ['slots', 'locale', 'std:timer'] };
     return module.exports;
   },
 });

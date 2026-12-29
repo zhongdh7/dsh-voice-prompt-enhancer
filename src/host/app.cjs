@@ -31,7 +31,7 @@ function createHostPlugin(harness, runtime) {
   const logsLast = diagnostics.logsLast;
 
   return {
-    inject: ['llm', 'timer'],
+    inject: ['llm', 'std:timer'],
     apply(ctx) {
       const llm = ctx.get('llm');
       const pending = new Map();

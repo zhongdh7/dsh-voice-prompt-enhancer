@@ -70,7 +70,7 @@ function createRetrieveStage(deps) {
       // ⇒ 改后 TIMEOUT、genCalls=0，HEAD 为 ok:true）。
       // 现统一到 startWaitAbort（race + dispose，机制与 LLM 腿的 startHelperAbort 同源）：
       // 超时即**不再等待**该调用，并按上游「超时 → 跳过检索段」语义返回 []，同时登记降级。
-      const waitAbort = startWaitAbort(ctx.timer, V2_SEARCH_EVENTS_TIMEOUT_MS);
+      const waitAbort = startWaitAbort(ctx.std.timer, V2_SEARCH_EVENTS_TIMEOUT_MS);
       try {
         // v3.1.3（用户需求·仅结论参考）：优先 readSurface（完整事件，保留 content 块结构）
         // → 结论提取（仅 text 块，丢弃思考/工具调用/系统注入）；旧 listEvents+filterEvents
@@ -216,7 +216,7 @@ function createRetrieveStage(deps) {
       if (!fsSvc || !root || typeof fsSvc.listDir !== 'function' || typeof fsSvc.resolve !== 'function' || typeof fsSvc.readText !== 'function') return [];
       // P0-b 修正（2026-10-12 · 第三轮）：标志位 → race+dispose（与 v2SearchWorkspace 同一机制）。
       // 慢的 fs 调用此前会越过 V2_WORKSPACE_TIMEOUT_MS 一直等 ⇒ 侵蚀生成额度。
-      const waitAbort = startWaitAbort(ctx.timer, V2_WORKSPACE_TIMEOUT_MS);
+      const waitAbort = startWaitAbort(ctx.std.timer, V2_WORKSPACE_TIMEOUT_MS);
       const aborted = () => waitAbort.timedOut();
       try {
         let rootTarget;
@@ -525,7 +525,7 @@ function createRetrieveStage(deps) {
           sessionQuery: ctx.get('sessionQuery'),
           sandboxPolicy: ctx.get('sandboxPolicy'),
           fs: ctx.get('fs'),
-          timer: ctx.timer,
+          timer: ctx.std.timer,
           chain: state.chain,
           web: ctx.get('web'),
           delta: state.memDelta,

@@ -97,7 +97,7 @@ function createCorrectionRunner(deps) {
       hlog('[correction] history skipped no-readSurface');
       return '';
     }
-    const waitAbort = startWaitAbort(ctx.timer, historyTimeoutMs);
+    const waitAbort = startWaitAbort(ctx.std.timer, historyTimeoutMs);
     try {
       const surface = await waitAbort.race(sq.readSurface(sessionId));
       if (waitAbort.timedOut()) { hlog('[correction] history timeout'); return ''; }
@@ -172,7 +172,7 @@ function createCorrectionRunner(deps) {
         }
         try { settleTimeout({ kind: 'aborted', aborted: true }); } catch (e) { /* 忽略 */ }
       };
-      const timer = ctx.timer.timeout(fireAbort, CORRECTION_TIMEOUT_MS);
+      const timer = ctx.std.timer.timeout(fireAbort, CORRECTION_TIMEOUT_MS);
       try {
         hlog('[correction] try session=' + sessionId + ' provider=' + entry.provider + ' model=' + entry.model);
         const stream = llm.stream({
